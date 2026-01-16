@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1091778427892",
+    "project_id": "begym-b7929",
+    "storage_bucket": "begym-b7929.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1091778427892:android:ebb7a5c9fe3e2ba9b357a1",
+        "android_client_info": {
+          "package_name": "com.android.example.begym"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZ0DIDVMwDgXrGo-yejE7_KrQfJ5wUiGI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decentralized Finance Application</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.3.0/dist/web3.min.js"></script>
+    <script type="module" src="./main.js"></script>
+</head>
+<body>
+    <h1>Decentralized Finance Application</h1>
+
+    <!-- Owner Section -->
+    <section>
+        <h2>Owner Functions</h2>
+        <button onclick="connectMetaMask()">Connect MetaMask</button>
+        <div>
+            <label for="exchangeRate">Set Exchange Rate (ETH to DEX):</label>
+            <input type="number" id="exchangeRate" placeholder="New Rate">
+            <button onclick="setRateEthToDex(document.getElementById('exchangeRate').value)">Set Rate</button>
+        </div>
+        <button onclick="getEthTotalBalance()">Get Contract ETH Balance</button>
+        <p id="ethBalance">Total ETH in contract: </p>
+    </section>
+
+    <!-- User Section -->
+    <section>
+        <h2>User Functions</h2>
+        <div>
+            <label for="buyAmount">Buy DEX Tokens (Wei):</label>
+            <input type="number" id="buyAmount" placeholder="Amount in Wei">
+            <button onclick="buyDex(document.getElementById('buyAmount').value)">Buy DEX</button>
+        </div>
+        <button onclick="getDex()">Get DEX Balance</button>
+        <p id="dexBalance">DEX Balance: </p>
+        <div>
+            <button onclick="getRateEthToDex()">Get Current DEX Swap Rate</button>
+            <p id="currentRate">Current DEX swap rate: </p>
+        </div>
+        <div>
+            <label for="sellAmount">Sell DEX Tokens:</label>
+            <input type="number" id="sellAmount" placeholder="Amount in DEX">
+            <button onclick="sellDex(document.getElementById('sellAmount').value)">Sell DEX</button>
+        </div>
+        <div>
+            <label for="loanAmount">Loan Amount (DEX):</label>
+            <input type="number" id="loanAmount" placeholder="Amount in DEX">
+            <label for="loanDuration">Duration (seconds):</label>
+            <input type="number" id="loanDuration" placeholder="Duration in seconds">
+            <button onclick="loan(document.getElementById('loanAmount').value, document.getElementById('loanDuration').value)">Ask for Loan</button>
+        </div>
+        <div>
+            <button onclick="listenToLoanCreation()">Listen to Loan Creation Events</button>
+        </div>
+        <div>
+            <button onclick="checkLoanStatus()">Check Loan Status</button>
+        </div>
+        <div>
+            <label for="returnLoanId">Return Loan ID:</label>
+            <input type="number" id="returnLoanId" placeholder="Loan ID">
+            <label for="returnAmount">Return Amount (Wei):</label>
+            <input type="number" id="returnAmount" placeholder="Amount in Wei">
+            <button onclick="returnLoan(document.getElementById('returnLoanId').value, document.getElementById('returnAmount').value)">Return Loan</button>
+        </div>
+        <div>
+            <p id="availableNfts">Available NFTs: </p>
+            <button onclick="getAvailableNfts()">Get Available NFTs</button>
+        </div>
+        <div>
+            <label for="nftContractAddress">NFT Contract Address:</label>
+            <input type="text" id="nftContractAddress" placeholder="NFT Contract Address">
+            <label for="nftId">NFT ID:</label>
+            <input type="number" id="nftId" placeholder="NFT ID">
+            <label for="nftLoanAmount">Loan Amount (Wei):</label>
+            <input type="number" id="nftLoanAmount" placeholder="Loan Amount in Wei">
+            <label for="nftLoanDuration">Duration (seconds):</label>
+            <input type="number" id="nftLoanDuration" placeholder="Duration in seconds">
+            <button onclick="makeLoanRequestByNft(document.getElementById('nftContractAddress').value, document.getElementById('nftId').value, document.getElementById('nftLoanAmount').value, document.getElementById('nftLoanDuration').value)">Make Loan Request by NFT</button>
+            <button onclick="cancelLoanRequestByNft(document.getElementById('nftContractAddress').value, document.getElementById('nftId').value)">Cancel Loan Request by NFT</button>
+        </div>
+        <label for="fulfillNftContractAddress">NFT Contract Address:</label>
+            <input type="text" id="fulfillNftContractAddress" placeholder="NFT Contract Address">
+            <label for="fulfillNftId">NFT ID:</label>
+            <input type="number" id="fulfillNftId" placeholder="NFT ID">
+            <label for="fulfillEthAmount">Amount (ETH):</label>
+            <input type="number" id="fulfillEthAmount" placeholder="Amount in ETH">
+            <button onclick="loanByNft(document.getElementById('fulfillNftContractAddress').value, document.getElementById('fulfillNftId').value, document.getElementById('fulfillEthAmount').value)">Fulfill Loan Request by NFT</button>
+        </div>
+    </section>
+</body>
+</html>

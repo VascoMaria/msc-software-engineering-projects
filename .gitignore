@@ -1,0 +1,48 @@
+# --- Large/VM/Installers ---
+*.ova
+*.ovf
+*.vmdk
+*.iso
+*.msi
+*.exe
+*.dmg
+*.pkg
+
+# --- Archives ---
+*.zip
+*.7z
+*.rar
+
+# --- Java/Maven ---
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# --- Android/Gradle ---
+**/.gradle/
+**/build/
+**/.cxx/
+**/*.apk
+**/*.aab
+**/local.properties
+
+# --- Eclipse ---
+**/.metadata/
+**/.settings/
+**/.classpath
+**/.project
+
+# --- IntelliJ / VSCode ---
+**/.idea/
+**/*.iml
+.vscode/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+
+# Large datasets
+Offensive and Defensive Cybersecurity Methodologies/creditcard/creditcard.csv

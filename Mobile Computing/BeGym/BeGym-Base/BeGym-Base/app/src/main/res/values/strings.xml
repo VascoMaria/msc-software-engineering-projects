@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">BeGym</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="verify_password">Verify password</string>
+    <string name="login">Login</string>
+    <string name="sign_up">Sign up</string>
+    <string name="name">Name</string>
+    <string name="email">Email</string>
+    <string name="friends">Friends</string>
+    <string name="memories">Memories</string>
+    <string name="records">Records</string>
+    <string name="begym_photo">BeGym Photo</string>
+    <string name="profile_photo">Profile Photo</string>
+    <string name="profile">Profile</string>
+    <string name="camera">Camera</string>
+    <string name="logout">Logout</string>
+    <string name="back">Back</string>
+    <string name="loading_failed">Please verify your network connection</string>
+    <string name="loading">Loading</string>
+    <string name="no_records_available">"No Records "</string>
+</resources>

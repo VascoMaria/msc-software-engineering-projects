@@ -1,0 +1,230 @@
+/**
+ * BFT Map implementation (server side).
+ *
+ */
+package dtiProject.intol.bftmap;
+
+import bftsmart.tom.MessageContext;
+import bftsmart.tom.ServiceReplica;
+import bftsmart.tom.server.defaultservices.DefaultSingleRecoverable;
+import dtiProject.intol.tokens.Coin;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeMap;
+
+public class BFTMapServer<K, V> extends DefaultSingleRecoverable {
+    private final Logger logger = LoggerFactory.getLogger("bftsmart");
+    private final ServiceReplica replica;
+    // private TreeMap<K, V> replicaMap; Tirei falar com o henrique
+    private TreeMap<Integer, List<Coin>> userCoinMap;
+
+    // The constructor passes the id of the server to the super class
+    public BFTMapServer(int id) {
+        userCoinMap = new TreeMap<>();
+        replica = new ServiceReplica(id, this, this);
+    }
+
+    public static void main(String[] args) {
+        if (args.length < 1) {
+            System.out.println("Use: java BFTMapServer <server id>");
+            System.exit(-1);
+        }
+        new BFTMapServer<Integer, String>(Integer.parseInt(args[0]));
+    }
+
+    // Retorna as moedas associadas a um usuário
+    private List<Coin> getUserCoins(int ownerId) {
+        return userCoinMap.getOrDefault(ownerId, new ArrayList<>());
+    }
+
+    // Cria uma nova moeda e associa ao proprietário
+    private Coin mintCoin(int ownerId, float value) {
+        int newCoinId = generateNewCoinId(); // Gere um novo ID de moeda
+        Coin newCoin = new Coin(newCoinId, ownerId, value);
+
+        // Adicione a nova moeda à lista de moedas do usuário
+        List<Coin> userCoins = getUserCoins(ownerId);
+        userCoins.add(newCoin);
+        userCoinMap.put(ownerId, userCoins);
+
+        return newCoin;
+    }
+
+    // Efetua uma transação de moeda entre usuários
+    private Coin spendCoins(List<Integer> coinIds, int receiverId, float value) {
+        float totalValue = 0;
+        List<Coin> senderCoins = new ArrayList<>();
+
+        // Verifica se as moedas fornecidas são válidas e pertencem ao remetente
+        for (int coinId : coinIds) {
+            Coin coin = findCoin(coinId);
+            if (coin != null && coin.getOwner() == msgCtx.getSender()) {
+                totalValue += coin.getValue();
+                senderCoins.add(coin);
+            }
+        }
+
+        // Se o remetente tiver fundos suficientes, efetue a transação
+        if (totalValue >= value) {
+            Coin newCoinForReceiver = mintCoin(receiverId, value);
+            float remainingValue = totalValue - value;
+
+            // Atualize os valores das moedas do remetente
+            for (Coin coin : senderCoins) {
+                if (remainingValue > 0) {
+                    coin.setValue(remainingValue);
+                    remainingValue = 0;
+                } else {
+                    // Remove a moeda se o valor restante for 0
+                    removeCoin(coin.getId());
+                }
+            }
+            return newCoinForReceiver;
+        } else {
+            return null; // Falha na transação
+        }
+    }
+
+    // Localiza uma moeda pelo ID
+    private Coin findCoin(int coinId) {
+        for (List<Coin> coins : userCoinMap.values()) {
+            for (Coin coin : coins) {
+                if (coin.getId() == coinId) {
+                    return coin;
+                }
+            }
+        }
+        return null;
+    }
+
+    // Remove uma moeda pelo ID
+    private void removeCoin(int coinId) {
+        for (List<Coin> coins : userCoinMap.values()) {
+            for (Coin coin : coins) {
+                if (coin.getId() == coinId) {
+                    coins.remove(coin);
+                    return;
+                }
+            }
+        }
+    }
+
+    // Gera um novo ID de moeda (apenas para fins de exemplo, você pode implementar
+    // uma lógica mais robusta)
+    private int generateNewCoinId() {
+        // Lógica para gerar um novo ID de moeda único
+        return userCoinMap.size() + 1;
+    }
+
+    // Retorna as moedas de um usuário
+    private List<Coin> myCoins(int ownerId) {
+        return getUserCoins(ownerId);
+    }
+
+    // Métodos de comunicação com o cliente (implementados nas classes herdadas)
+
+    @Override
+    public byte[] appExecuteOrdered(byte[] command, MessageContext msgCtx) {
+        try {
+            BFTMapMessage<K, V> request = BFTMapMessage.fromBytes(command);
+            BFTMapRequestType cmd = request.getType();
+
+            switch (cmd) {
+                // Operations for coins
+                case MINT_COIN:
+                    // Check if the client has permission to create coins
+                    // falta fazer isso
+                    float value = (float) request.getValue();
+                    Coin newCoin = mintCoin(msgCtx.getSender(), value);
+                    // Create response for MINT_COIN
+                    BFTMapMessage<Integer, Coin> mintResponse = new BFTMapMessage<>();
+                    mintResponse.setType(BFTMapRequestType.MINT_COIN);
+                    mintResponse.setKey(newCoin.getId());
+                    mintResponse.setValue(newCoin);
+                    return BFTMapMessage.toBytes(mintResponse);
+
+                case SPEND_COINS:
+                    List<Integer> coinIds = (List<Integer>) request.getKey();
+                    int receiverId = (int) request.getValue();
+                    float value = request.getSize();
+                    Coin spentCoin = spendCoins(coinIds, receiverId, value);
+                    // Create response for SPEND_COINS
+                    BFTMapMessage<Integer, Coin> spendResponse = new BFTMapMessage<>();
+                    spendResponse.setType(BFTMapRequestType.SPEND_COINS);
+                    spendResponse.setKey(spentCoin != null ? spentCoin.getId() : -1);
+                    spendResponse.setValue(spentCoin);
+                    return BFTMapMessage.toBytes(spendResponse);
+                case MY_COINS:
+                    // Return the coins of the sender
+                    List<Coin> myCoins = myCoins(msgCtx.getSender());
+                    // Create response for MY_COINS
+                    BFTMapMessage<Integer, List<Coin>> myCoinsResponse = new BFTMapMessage<>();
+                    myCoinsResponse.setType(BFTMapRequestType.MY_COINS);
+                    myCoinsResponse.setValue(myCoins);
+                    return BFTMapMessage.toBytes(myCoinsResponse);
+                default:
+                    return null;
+            }
+        } catch (IOException | ClassNotFoundException ex) {
+            logger.error("Failed to process ordered request", ex);
+            return new byte[0];
+        }
+    }
+
+    @Override
+    public byte[] appExecuteUnordered(byte[] command, MessageContext msgCtx) {
+        try {
+            BFTMapMessage<K, V> response = new BFTMapMessage<>();
+            BFTMapMessage<K, V> request = BFTMapMessage.fromBytes(command);
+            BFTMapRequestType cmd = request.getType();
+
+            logger.info("Unordered execution of a {} request from {}", cmd, msgCtx.getSender());
+
+            switch (cmd) {
+                // read operations on the map
+                case GET:
+                    V ret = replicaMap.get(request.getKey());
+
+                    if (ret != null) {
+                        response.setValue(ret);
+                    }
+                    return BFTMapMessage.toBytes(response);
+            }
+        } catch (IOException | ClassNotFoundException ex) {
+            logger.error("Failed to process unordered request", ex);
+            return new byte[0];
+        }
+        return null;
+    }
+
+    @Override
+    public byte[] getSnapshot() {
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                ObjectOutput out = new ObjectOutputStream(bos)) {
+            out.writeObject(userCoinMap);
+            out.flush();
+            bos.flush();
+            return bos.toByteArray();
+        } catch (IOException ex) {
+            ex.printStackTrace(); // debug instruction
+            return new byte[0];
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public void installSnapshot(byte[] state) {
+        try (ByteArrayInputStream bis = new ByteArrayInputStream(state);
+                ObjectInput in = new ObjectInputStream(bis)) {
+            userCoinMap = (TreeMap<Integer, List<Coin>>) in.readObject();
+        } catch (ClassNotFoundException | IOException ex) {
+            ex.printStackTrace(); // debug instruction
+        }
+    }
+
+}

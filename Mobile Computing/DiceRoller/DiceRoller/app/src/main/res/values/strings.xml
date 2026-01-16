@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Dice Roller</string>
+    <string name="roll">Roll</string>
+    <string name="back">back</string>
+    <string name="result_screen">result_screen</string>
+    <string name="increment">increment</string>
+    <string name="update">update</string>
+    <string name="screen2">Screen2</string>
+    <string name="screen3">Screen3</string>
+    <string name="screen5">Screen5</string>
+    <string name="screen6">Screen6</string>
+    <string name="screen1">Screen1</string>
+</resources>

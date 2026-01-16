@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "858589173907",
+    "project_id": "marsphotos-7b684",
+    "storage_bucket": "marsphotos-7b684.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:858589173907:android:e0f7c4fa1bbad6015ed566",
+        "android_client_info": {
+          "package_name": "com.example.marsphotos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYq1VbOY9gqTjidX2DghvzlccyPJpCt2Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
